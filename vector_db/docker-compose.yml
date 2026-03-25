@@ -1,0 +1,31 @@
+networks:
+  vector-db-net:
+    driver: bridge
+
+services:
+
+  # ── 后端 API 服务（OpenSearch 使用外部已有实例，无需本地启动）──────
+  backend:
+    build: .
+    container_name: vector-db-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - API_KEY=${API_KEY}
+      - OPENSEARCH_HOST=${OPENSEARCH_HOST:-10.109.2.215}
+      - OPENSEARCH_PORT=${OPENSEARCH_PORT:-30920}
+      - OPENSEARCH_USERNAME=${OPENSEARCH_USERNAME:-admin}
+      - OPENSEARCH_PASSWORD=${OPENSEARCH_PASSWORD:-Opensearch@123}
+      - OPENSEARCH_USE_SSL=${OPENSEARCH_USE_SSL:-true}
+      - VECTOR_API_URL=${VECTOR_API_URL}
+      - VECTOR_API_KEY=${VECTOR_API_KEY:-}
+      - RERANKER_API_URL=${RERANKER_API_URL}
+      - CONFIG_PATH=config.yaml
+    networks:
+      - vector-db-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

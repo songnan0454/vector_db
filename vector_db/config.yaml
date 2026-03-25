@@ -1,0 +1,39 @@
+app:
+  host: 0.0.0.0
+  port: 8000
+  debug: false
+
+auth:
+  api_key: ""          # 通过 python -m app.utils.generate_api_key 生成
+  header_name: "X-API-Key"
+
+opensearch:
+  host: 10.109.2.215
+  port: 30920
+  username: admin
+  password: "Opensearch@123"
+  use_ssl: true
+  verify_certs: false   # 自签证书，跳过验证
+  timeout: 30
+
+vectorization:
+  model: "Qwen3-Embedding-4B"
+  api_url: "http://10.109.8.139:8888"   # 嵌入服务（TEI 接口 /embed）
+  api_key: ""                            # 无需认证
+  dimension: 2560                        # Qwen3-Embedding-4B 输出维度
+  timeout: 30
+  batch_size: 16
+
+reranker:
+  enabled: false          # 当前没有独立的 reranker 服务，设为 false 跳过重排
+  model: "bge-reranker"
+  api_url: ""           # 有 reranker 服务时填写地址
+  timeout: 5
+  batch_size: 16
+  rerank_candidates: 30                  # 执行重排的候选集深度
+
+chunking:
+  default_max_length: 500
+  default_overlap_length: 50
+  default_delimiter: "\n\n"
+  enable_preprocessing: true
